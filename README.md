@@ -19,6 +19,8 @@ Each language is assigned a model in *Settings*. Available engines:
 | Model | Type | Notes |
 |-------|------|-------|
 | Apple on-device | local, built-in | No download, private. English + Bangla (where the OS supports it). |
+| Parakeet Ultra | local, download | Post-trained Parakeet v3: more accurate, same speed. Default for English. |
+| Bark 3.0 Clean | local, download | English-only Parakeet v3 post-training that drops fillers and false starts. macOS 15+. |
 | NVIDIA Parakeet TDT 0.6B (v3 / v2) | local, download | Ultra-fast, offline. English only. |
 | Whisper Large v3 Turbo | local, download | Multilingual, higher accuracy. |
 | Soniox | online | Fast & accurate Bangla. Needs an API key. |

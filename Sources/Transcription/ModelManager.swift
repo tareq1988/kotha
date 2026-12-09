@@ -18,7 +18,7 @@ final class ModelManager: DownloadManager {
     private let openai = OpenAITranscriber()
 
     override init() {
-        englishID = UserDefaults.standard.string(forKey: "englishModelID") ?? "parakeet-v3"
+        englishID = UserDefaults.standard.string(forKey: "englishModelID") ?? "parakeet-ultra"
         banglaID  = UserDefaults.standard.string(forKey: "banglaModelID")  ?? "soniox"
         super.init()
         refresh()
@@ -47,10 +47,9 @@ final class ModelManager: DownloadManager {
         let info = ModelCatalog.info(id) ?? catalog[0]
         let engine: LocalSTTEngine
         switch info.kind {
-        case .parakeetV3:   engine = ParakeetEngine(version: .v3)
-        case .parakeetV2:   engine = ParakeetEngine(version: .v2)
-        case .whisperTurbo: engine = WhisperEngine()
-        default:            engine = ParakeetEngine(version: .v3)
+        case .parakeet(let version): engine = ParakeetEngine(version: version)
+        case .whisperTurbo:          engine = WhisperEngine()
+        default:                     engine = ParakeetEngine(version: .ultra)
         }
         localEngines[id] = engine
         return engine
@@ -127,7 +126,7 @@ final class ModelManager: DownloadManager {
         let id = assignedID(for: language)
         guard let info = ModelCatalog.info(id) else { return "" }
         switch info.kind {
-        case .parakeetV3, .parakeetV2, .whisperTurbo:
+        case .parakeet, .whisperTurbo:
             return try await localEngine(id).transcribe(samples)
         case .appleSpeech:
             return try await AppleSpeechEngine.shared.transcribe(samples, language: language)

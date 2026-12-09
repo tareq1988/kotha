@@ -6,10 +6,10 @@ import WhisperKit
 
 enum ModelProvider { case local, online }
 
-enum ModelEngineKind {
-    case parakeetV3, parakeetV2, whisperTurbo   // local (downloadable)
-    case appleSpeech                             // local (built-in)
-    case soniox, openai                          // online
+enum ModelEngineKind: Equatable {
+    case parakeet(AsrModelVersion), whisperTurbo   // local (downloadable)
+    case appleSpeech                               // local (built-in)
+    case soniox, openai                            // online
 
     /// Keychain account for online providers.
     var keyAccount: String? {
@@ -29,6 +29,12 @@ struct ModelInfo: Identifiable {
     let kind: ModelEngineKind
     let size: String?            // local download size; nil for online
     let supportsBangla: Bool     // English is supported by all
+    var minMacOS = 14            // some compressed encoders need newer Core ML ops
+
+    var isSupported: Bool {
+        ProcessInfo.processInfo.isOperatingSystemAtLeast(
+            OperatingSystemVersion(majorVersion: minMacOS, minorVersion: 0, patchVersion: 0))
+    }
 }
 
 enum ModelCatalog {
@@ -36,12 +42,19 @@ enum ModelCatalog {
         ModelInfo(id: "apple-speech", name: "Apple on-device",
                   detail: "Built into macOS, no download, private.",
                   provider: .local, kind: .appleSpeech, size: "Built-in", supportsBangla: true),
+        ModelInfo(id: "parakeet-ultra", name: "Parakeet Ultra",
+                  detail: "Post-trained v3, more accurate at the same speed. Recommended for English.",
+                  provider: .local, kind: .parakeet(.ultra), size: "630 MB", supportsBangla: false),
+        ModelInfo(id: "bark3-clean", name: "Bark 3.0 Clean",
+                  detail: "English-only v3 post-training. Drops fillers, false starts and repeats.",
+                  provider: .local, kind: .parakeet(.bark3Clean), size: "450 MB", supportsBangla: false,
+                  minMacOS: 15),
         ModelInfo(id: "parakeet-v3", name: "NVIDIA Parakeet TDT 0.6B v3",
-                  detail: "Ultra-fast, on-device. Recommended for English.",
-                  provider: .local, kind: .parakeetV3, size: "496 MB", supportsBangla: false),
+                  detail: "Ultra-fast, on-device, 25 European languages.",
+                  provider: .local, kind: .parakeet(.v3), size: "496 MB", supportsBangla: false),
         ModelInfo(id: "parakeet-v2", name: "NVIDIA Parakeet TDT 0.6B v2",
                   detail: "On-device, English-only, higher recall.",
-                  provider: .local, kind: .parakeetV2, size: "496 MB", supportsBangla: false),
+                  provider: .local, kind: .parakeet(.v2), size: "496 MB", supportsBangla: false),
         ModelInfo(id: "whisper-large-v3-turbo", name: "Whisper Large v3 Turbo",
                   detail: "On-device, multilingual, higher accuracy.",
                   provider: .local, kind: .whisperTurbo, size: "~1.5 GB", supportsBangla: true),
@@ -51,7 +64,7 @@ enum ModelCatalog {
         ModelInfo(id: "openai", name: "OpenAI gpt-4o-transcribe",
                   detail: "Online, multilingual.",
                   provider: .online, kind: .openai, size: nil, supportsBangla: true),
-    ]
+    ].filter(\.isSupported)
 
     static func info(_ id: String) -> ModelInfo? { all.first { $0.id == id } }
 

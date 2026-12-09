@@ -38,7 +38,7 @@ struct SettingsView: View {
                     LocalModelRow(model: model)
                 }
                 HStack {
-                    Text("Parakeet models are shared with other apps in ~/Library/Application Support/FluidAudio/Models")
+                    Text("Parakeet-family models are shared with other apps in ~/Library/Application Support/FluidAudio/Models")
                         .font(.caption2).foregroundStyle(.secondary)
                     Spacer()
                     Button {
