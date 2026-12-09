@@ -5,8 +5,9 @@
 #   ./release.sh 1.2
 #   ./release.sh 1.2 "Fix paste on Sonoma; faster startup"
 #
-# It bumps the version, builds, packages, EdDSA-signs, updates the appcast,
-# commits + tags + pushes, and creates the GitHub release with the zip attached.
+# It bumps the version, builds (Developer ID), optionally notarizes
+# (KOTHA_NOTARIZE=1), packages, EdDSA-signs, updates the appcast, commits + tags + pushes, and creates the
+# GitHub release with the zip attached.
 # See RELEASING.md for details.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -16,6 +17,8 @@ APP="/Applications/Kotha.app"
 DIST="dist"
 APPCAST="appcast.xml"
 SIGN_TOOL="build/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update"
+NOTARIZE="${KOTHA_NOTARIZE:-0}"                          # 1 = notarize + staple via Apple
+NOTARY_PROFILE="${KOTHA_NOTARY_PROFILE:-kotha-notary}"   # xcrun notarytool store-credentials
 
 die() { echo "✗ $1" >&2; exit 1; }
 
@@ -61,6 +64,11 @@ git fetch -q origin main
 git rev-parse "$TAG" >/dev/null 2>&1 && die "Tag $TAG already exists."
 gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 && die "Release $TAG already exists."
 grep -q ">Kotha $VERSION<" "$APPCAST" && die "$APPCAST already has an entry for $VERSION."
+grep -q '"Developer ID Application' <<<"$(security find-identity -v -p codesigning)" \
+  || die "No Developer ID Application certificate in the keychain (see RELEASING.md)."
+[ "$NOTARIZE" != 1 ] || xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1 \
+  || die "No notarytool credentials '$NOTARY_PROFILE' — run once:
+    xcrun notarytool store-credentials $NOTARY_PROFILE --apple-id <email> --team-id <TEAMID>"
 
 # Revert the version bump if anything fails before we commit, so re-running is clean.
 COMMITTED=0
@@ -82,9 +90,29 @@ BUILD=$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" "$APP/Contents/Info.p
 [ "$SHORT" = "$VERSION" ]    || die "Built version $SHORT != $VERSION (version keys not wired?)."
 [ "$BUILD" = "$NEXT_BUILD" ] || die "Built build $BUILD != $NEXT_BUILD."
 
+SIGNATURE=$(codesign -dv --verbose=2 "$APP" 2>&1)
+grep -q "^Authority=Developer ID Application" <<<"$SIGNATURE" \
+  || die "$APP is not signed with a Developer ID certificate."
+
+# ---- notarize & staple (opt-in) ---------------------------------------------
+mkdir -p "$DIST"; ZIP="$DIST/Kotha-$VERSION.zip"; rm -f "$ZIP"
+if [ "$NOTARIZE" = 1 ]; then
+    echo "→ Notarizing (first submissions can take a while)…"
+    ditto -c -k --keepParent "$APP" "$ZIP"
+    RESULT=$(xcrun notarytool submit "$ZIP" --keychain-profile "$NOTARY_PROFILE" --wait --output-format json)
+    STATUS=$(python3 -c 'import json,sys; print(json.load(sys.stdin).get("status",""))' <<<"$RESULT")
+    if [ "$STATUS" != "Accepted" ]; then
+        ID=$(python3 -c 'import json,sys; print(json.load(sys.stdin).get("id",""))' <<<"$RESULT")
+        [ -n "$ID" ] && xcrun notarytool log "$ID" --keychain-profile "$NOTARY_PROFILE" >&2 || true
+        die "Notarization failed (status: ${STATUS:-unknown})."
+    fi
+    xcrun stapler staple -q "$APP"
+    spctl --assess --type execute "$APP" || die "Gatekeeper rejected the notarized app."
+    rm -f "$ZIP"
+fi
+
 # ---- package & sign ---------------------------------------------------------
 [ -x "$SIGN_TOOL" ] || die "sign_update not found — run ./build.sh once so SPM fetches Sparkle."
-mkdir -p "$DIST"; ZIP="$DIST/Kotha-$VERSION.zip"; rm -f "$ZIP"
 echo "→ Packaging & EdDSA-signing ${ZIP}…"
 ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
 SIG=$("$SIGN_TOOL" "$ZIP")   # -> sparkle:edSignature="…" length="…"
