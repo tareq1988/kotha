@@ -5,8 +5,8 @@
 #   ./release.sh 1.2
 #   ./release.sh 1.2 "Fix paste on Sonoma; faster startup"
 #
-# It bumps the version, builds (Developer ID), optionally notarizes
-# (KOTHA_NOTARIZE=1), packages, EdDSA-signs, updates the appcast, commits + tags + pushes, and creates the
+# It bumps the version, builds (Developer ID), notarizes + staples (skip with
+# KOTHA_NOTARIZE=0), packages, EdDSA-signs, updates the appcast, commits + tags + pushes, and creates the
 # GitHub release with the zip attached.
 # See RELEASING.md for details.
 set -euo pipefail
@@ -17,7 +17,7 @@ APP="/Applications/Kotha.app"
 DIST="dist"
 APPCAST="appcast2.xml"   # appcast.xml is frozen: legacy feed for <= 1.3 (old EdDSA key)
 SIGN_TOOL="build/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update"
-NOTARIZE="${KOTHA_NOTARIZE:-0}"                          # 1 = notarize + staple via Apple
+NOTARIZE="${KOTHA_NOTARIZE:-1}"                          # 0 = skip Apple notarization
 NOTARY_PROFILE="${KOTHA_NOTARY_PROFILE:-kotha-notary}"   # xcrun notarytool store-credentials
 
 die() { echo "✗ $1" >&2; exit 1; }

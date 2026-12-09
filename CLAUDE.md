@@ -60,9 +60,8 @@ views, HUD). Shared SwiftUI helpers live in `UI/AppUI.swift`.
   (`KOTHA_SIGN_IDENTITY` → Developer ID → Apple Development → self-signed
   "Kotha Code Signing" from `setup-signing.sh`) so Accessibility/Mic permissions
   persist across builds.
-  Releases are Developer ID-signed (hardened runtime); notarization is opt-in
-  (`KOTHA_NOTARIZE=1 ./release.sh …`).
-  nested Sparkle code is signed inside-out — don't switch back to `--deep`.
+  Releases are Developer ID-signed (hardened runtime) and notarized by `release.sh`
+  (`KOTHA_NOTARIZE=0` skips it); nested Sparkle code is signed inside-out — don't switch back to `--deep`.
 - **Bundle id:** `co.tareq.kotha`.
 - **Managers** (`ModelManager`, `CleanupManager`) subclass `DownloadManager` for shared
   download/progress/delete state. Downloadable-model rows share `DownloadControl`.

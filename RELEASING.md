@@ -28,11 +28,11 @@ since the last tag, grouped into **Features** / **Fixes** / **Other**.
 3. **Builds** (`xcodegen generate` + `build.sh`, signed with Developer ID, hardened
    runtime and a secure timestamp) and verifies the built app reports the expected
    version/build.
-4. **Notarizes** — only with `KOTHA_NOTARIZE=1 ./release.sh …`. Submits the app to
-   Apple with `notarytool`, staples the ticket, and checks it passes Gatekeeper
-   (`spctl`); on rejection it prints Apple's log and stops. Off by default: releases
-   are Developer ID-signed but not notarized, so first-time installers see the
-   Gatekeeper prompt (right-click → Open). Sparkle updates are unaffected.
+4. **Notarizes** the app with `notarytool`, staples the ticket, and checks it
+   passes Gatekeeper (`spctl`), so first-time installers don't get the
+   "unidentified developer" prompt. On rejection it prints Apple's log and stops.
+   Usually takes a minute or two; skip it with `KOTHA_NOTARIZE=0 ./release.sh …`
+   (the app then needs right-click → Open on first launch).
 5. **Packages** `dist/Kotha-<version>.zip` with `ditto` (preserves the signature).
 6. **EdDSA-signs** the zip with Sparkle's `sign_update` (private key lives in your
    login Keychain) and prepends an `<item>` to `appcast2.xml`.
@@ -75,7 +75,7 @@ the binary. Never hand-edit them for a release — let the script do it.
   Certificate From a Certificate Authority → Saved to disk), upload it at
   developer.apple.com → Certificates → Developer ID Application (G2 Sub-CA), then
   double-click the downloaded `.cer`. `build.sh` picks it up automatically.
-- *(Only for `KOTHA_NOTARIZE=1`)* **notarytool credentials**, stored once in the keychain under `kotha-notary`
+- **notarytool credentials** (not needed with `KOTHA_NOTARIZE=0`), stored once in the keychain under `kotha-notary`
   (override with `KOTHA_NOTARY_PROFILE`), using an app-specific password from
   account.apple.com:
 
