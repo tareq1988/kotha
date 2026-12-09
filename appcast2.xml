@@ -8,5 +8,13 @@
         <description>Automatic updates for Kotha 1.4 and later.</description>
         <language>en</language>
         <!-- ITEMS -->
+        <item>
+            <title>Kotha 1.4</title>
+            <pubDate>Wed, 09 Dec 2026 12:07:33 +0300</pubDate>
+            <sparkle:version>5</sparkle:version>
+            <sparkle:shortVersionString>1.4</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/tareq1988/kotha/releases/download/v1.4/Kotha-1.4.zip" sparkle:edSignature="052E89CU5kuHMiba1RCeiIoqONSJcHClLzYOwnnjC0RZmLCviUC6r8cKsWn4G1qaCsceCf7OKu9PyOZKMdROBQ==" length="20963999" type="application/octet-stream"/>
+        </item>
     </channel>
 </rss>
