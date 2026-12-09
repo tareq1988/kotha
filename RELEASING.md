@@ -85,10 +85,19 @@ the binary. Never hand-edit them for a release — let the script do it.
 - The Sparkle EdDSA private key in your login keychain (public key
   `kJJ0WCz+…`, the `SUPublicEDKey` in `project.yml` / `Info.plist`).
   `generate_keys -p` prints the public key of the one in your keychain.
-- **Keep a backup of that key outside the keychain.** If it's lost, existing users
-  can't auto-update any more (that's how 1.3 users got stranded). Export it with
-  `build/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_keys -x key.txt`,
-  store it in your password manager, delete the file. Restore with `generate_keys -f`.
+- **Keep both signing keys backed up outside the keychain.** Time Machine is not
+  enough: since macOS 26.4 a `login.keychain-db` restored after an erase/clean
+  install can't be decrypted, even with the right password (how the original
+  Sparkle key was lost and 1.3 users got stranded). Store these in your password
+  manager and delete the exported files:
+  - **Sparkle key:** `build/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_keys -x key.txt`
+    (restore with `generate_keys -f key.txt`).
+  - **Developer ID identity:** Keychain Access → My Certificates → right-click
+    *Developer ID Application* → Export… as `.p12` with a password (restore by
+    double-clicking it). A replacement certificate would work, but it changes the
+    signature and resets users' Accessibility/Microphone grants again.
+- Upgrade macOS in place (or move Macs with Migration Assistant) rather than
+  erase-and-restore, so the login keychain stays usable.
 
 ## If it fails partway
 
