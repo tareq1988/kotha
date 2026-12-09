@@ -55,8 +55,10 @@ views, HUD). Shared SwiftUI helpers live in `UI/AppUI.swift`.
 - **Persistence:** all app data is JSON files under `~/Library/Application Support/Kotha`
   via `JSONStore` (background writes). API keys live in `keys.json` (chmod 600) — NOT
   the Keychain (the Keychain re-prompts on every rebuild). Don't reintroduce Keychain.
-- **Signing:** self-signed identity "Kotha Code Signing" (from `setup-signing.sh`);
-  `build.sh` re-signs with it so Accessibility/Mic permissions persist across builds.
+- **Signing:** `build.sh` re-signs with the first stable identity it finds
+  (`KOTHA_SIGN_IDENTITY` → Developer ID → Apple Development → self-signed
+  "Kotha Code Signing" from `setup-signing.sh`) so Accessibility/Mic permissions
+  persist across builds.
   Not notarized → first-launch Gatekeeper warning is expected.
 - **Bundle id:** `co.tareq.kotha`.
 - **Managers** (`ModelManager`, `CleanupManager`) subclass `DownloadManager` for shared

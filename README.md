@@ -58,16 +58,18 @@ also `xcodegen generate` and open `Kotha.xcodeproj` in Xcode.
 
 ## Stable code signing (recommended)
 
-By default the app is ad-hoc signed, which means macOS re-prompts for
-**Accessibility** after every rebuild. To make permissions persist, create a
-self-signed code-signing identity once:
+An ad-hoc signed app makes macOS re-prompt for **Accessibility** after every
+rebuild. `build.sh` avoids this by re-signing the installed app with the first
+stable identity it finds in your keychain:
 
-```bash
-./setup-signing.sh
-```
+1. `KOTHA_SIGN_IDENTITY` (if set)
+2. a **Developer ID Application** certificate
+3. an **Apple Development** certificate (any Apple Developer account; create it
+   in Xcode → Settings → Accounts → Manage Certificates)
+4. the self-signed **Kotha Code Signing** identity — create it once with
+   `./setup-signing.sh` if you have no Apple certificate
 
-`build.sh` then re-signs the installed app with that identity, so Accessibility
-(and the paste hotkeys) survive rebuilds.
+Permissions then survive rebuilds. Switching identity re-prompts once.
 
 ## Releasing
 
