@@ -35,9 +35,10 @@ One command, fully documented in RELEASING.md:
 ./release.sh <version> [notes]      # e.g. ./release.sh 1.2
 ```
 
-It bumps versions, builds, EdDSA-signs, updates `appcast.xml`, tags, pushes, and
+It bumps versions, builds, EdDSA-signs, updates `appcast2.xml`, tags, pushes, and
 creates the GitHub release. Notes auto-generate from conventional commits if omitted.
 **Never hand-edit version numbers for a release — let the script bump them.**
+`appcast.xml` is a frozen legacy feed for ≤ 1.3 (lost EdDSA key) — never add items to it.
 `CURRENT_PROJECT_VERSION` (build number) must increase every release; Sparkle
 compares it. Both version keys are wired to build settings via `$(…)` in
 `project.yml` — keep them that way or bumps won't propagate to the built app.

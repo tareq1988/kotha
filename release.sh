@@ -15,7 +15,7 @@ cd "$(dirname "$0")"
 REPO="tareq1988/kotha"
 APP="/Applications/Kotha.app"
 DIST="dist"
-APPCAST="appcast.xml"
+APPCAST="appcast2.xml"   # appcast.xml is frozen: legacy feed for <= 1.3 (old EdDSA key)
 SIGN_TOOL="build/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update"
 NOTARIZE="${KOTHA_NOTARIZE:-0}"                          # 1 = notarize + staple via Apple
 NOTARY_PROFILE="${KOTHA_NOTARY_PROFILE:-kotha-notary}"   # xcrun notarytool store-credentials

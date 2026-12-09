@@ -35,7 +35,7 @@ since the last tag, grouped into **Features** / **Fixes** / **Other**.
    Gatekeeper prompt (right-click → Open). Sparkle updates are unaffected.
 5. **Packages** `dist/Kotha-<version>.zip` with `ditto` (preserves the signature).
 6. **EdDSA-signs** the zip with Sparkle's `sign_update` (private key lives in your
-   login Keychain) and prepends an `<item>` to `appcast.xml`.
+   login Keychain) and prepends an `<item>` to `appcast2.xml`.
 7. **Commits** (`chore(release): <version>`), **tags** `v<version>`, and **pushes** both.
 8. **Creates the GitHub release** and uploads the zip as the asset.
 
@@ -52,7 +52,11 @@ the binary. Never hand-edit them for a release — let the script do it.
 ## How users receive it
 
 - Kotha checks the appcast (`SUFeedURL` in Info.plist) on launch and daily, and via
-  **Check for Updates…** in the menu.
+  **Check for Updates…** in the menu. 1.4+ reads `appcast2.xml`.
+- **`appcast.xml` is frozen.** It's the feed for ≤ 1.3, which embed the original
+  EdDSA key — lost in an Aug 2026 keychain reset. Its last item is an
+  *informational* update (a `<link>`, no `<enclosure>`, so no signature needed)
+  that sends those users to download 1.4 manually. Don't add releases to it.
 - The download is verified against the embedded `SUPublicEDKey` before installing.
 - Only builds **≥ 1.1** self-update (1.0 predates Sparkle and used a different bundle id).
 - **Changing the signing identity resets permissions.** macOS ties Accessibility and
@@ -61,7 +65,7 @@ the binary. Never hand-edit them for a release — let the script do it.
   Accessibility but not working. Say so in that release's notes: users remove the
   old Kotha entry (−) in System Settings → Privacy & Security → Accessibility, then
   click **Grant** in Kotha's Settings for Accessibility and Microphone. Sparkle
-  itself accepts the change because the EdDSA key stays the same.
+  itself accepts a certificate change as long as the EdDSA key stays the same.
 
 ## Prerequisites (one-time)
 
@@ -78,9 +82,13 @@ the binary. Never hand-edit them for a release — let the script do it.
   ```bash
   xcrun notarytool store-credentials kotha-notary --apple-id <email> --team-id M924NG5RQ2
   ```
-- A Sparkle EdDSA key in your Keychain. One already exists; running
-  `build/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_keys` prints the
-  existing public key. The matching `SUPublicEDKey` is in `project.yml` / `Info.plist`.
+- The Sparkle EdDSA private key in your login keychain (public key
+  `kJJ0WCz+…`, the `SUPublicEDKey` in `project.yml` / `Info.plist`).
+  `generate_keys -p` prints the public key of the one in your keychain.
+- **Keep a backup of that key outside the keychain.** If it's lost, existing users
+  can't auto-update any more (that's how 1.3 users got stranded). Export it with
+  `build/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_keys -x key.txt`,
+  store it in your password manager, delete the file. Restore with `generate_keys -f`.
 
 ## If it fails partway
 

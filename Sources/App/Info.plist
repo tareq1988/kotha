@@ -31,9 +31,9 @@
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
 	<key>SUFeedURL</key>
-	<string>https://raw.githubusercontent.com/tareq1988/kotha/main/appcast.xml</string>
+	<string>https://raw.githubusercontent.com/tareq1988/kotha/main/appcast2.xml</string>
 	<key>SUPublicEDKey</key>
-	<string>dHWH9EVDHeL09SIRBitm5iNE5NAe5Otlzt4CVgMxXbs=</string>
+	<string>kJJ0WCz+YbXUpvQege3FpmRRdVuaOeFARz7Nig4IkDI=</string>
 	<key>SUScheduledCheckInterval</key>
 	<integer>86400</integer>
 </dict>

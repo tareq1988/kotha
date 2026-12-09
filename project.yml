@@ -64,8 +64,8 @@ targets:
         NSMicrophoneUsageDescription: "Kotha listens to your microphone to transcribe your speech into text."
         NSAppleEventsUsageDescription: "Kotha pastes transcribed text into the focused app."
         NSSpeechRecognitionUsageDescription: "Kotha uses on-device speech recognition to transcribe your voice."
-        SUFeedURL: "https://raw.githubusercontent.com/tareq1988/kotha/main/appcast.xml"
-        SUPublicEDKey: "dHWH9EVDHeL09SIRBitm5iNE5NAe5Otlzt4CVgMxXbs="
+        SUFeedURL: "https://raw.githubusercontent.com/tareq1988/kotha/main/appcast2.xml"
+        SUPublicEDKey: "kJJ0WCz+YbXUpvQege3FpmRRdVuaOeFARz7Nig4IkDI="
         SUEnableAutomaticChecks: true
         SUScheduledCheckInterval: 86400
     entitlements:

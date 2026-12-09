@@ -7,7 +7,28 @@
         <link>https://raw.githubusercontent.com/tareq1988/kotha/main/appcast.xml</link>
         <description>Automatic updates for Kotha.</description>
         <language>en</language>
-        <!-- ITEMS -->
+        <!-- Frozen legacy feed for Kotha <= 1.3, whose EdDSA key was lost. Releases
+             now go to appcast2.xml. This informational item (a <link>, no
+             <enclosure>) points old installs to a manual download. -->
+        <item>
+            <title>Kotha 1.4</title>
+            <pubDate>Wed, 09 Dec 2026 12:00:00 +0600</pubDate>
+            <sparkle:version>5</sparkle:version>
+            <sparkle:shortVersionString>1.4</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <link>https://github.com/tareq1988/kotha/releases/tag/v1.4</link>
+            <description><![CDATA[
+                <h2>Kotha 1.4 needs a one-time manual download</h2>
+                <p>Kotha moved to a new update signature, so this version can't install
+                automatically. Click <b>Learn More</b>, download <code>Kotha-1.4.zip</code>,
+                and replace Kotha in your Applications folder. Future updates install
+                automatically again.</p>
+                <p>New: Parakeet Ultra and Bark 3.0 Clean on-device models.</p>
+                <p>After installing, remove the old Kotha entry in System Settings &rarr;
+                Privacy &amp; Security &rarr; Accessibility, then click <b>Grant</b> for
+                Accessibility and Microphone in Kotha's Settings.</p>
+            ]]></description>
+        </item>
         <item>
             <title>Kotha 1.3</title>
             <pubDate>Thu, 09 Jul 2026 10:01:05 +0600</pubDate>
